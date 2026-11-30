@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work as documented. Security problems go to the security policy, not here.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach real user uploads, files with personal data or anything malicious.** Describe the file instead.
+        If a file gets through or you found a vulnerability, use the security policy (private reporting).
+  - type: input
+    id: version
+    attributes:
+      label: mediawash version
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: What you sent
+      description: Type, size and dimensions. Not the file.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+      description: Include the job status and rejection reason, if any.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Docker version and `runsc --version`.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send
+      options:
+        - label: This is not a security issue, and I didn't attach user files or anything malicious.
+          required: true

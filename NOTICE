@@ -1,0 +1,12 @@
+mediawash
+Copyright 2026 Eduardo
+
+Licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only); see LICENSE.
+
+Dual licensing: a commercial license, for anyone who doesn't want the AGPL's obligations, will be offered later.
+Until it exists, AGPL-3.0-only is the only license for mediawash. Only the copyright holder can grant other terms.
+
+The container image it builds includes third-party software under their own licenses:
+- Debian trixie-slim and python3.13 (Debian packages, each under its own license; sources at https://sources.debian.org)
+- Pillow 13.0.0 (MIT-CMU license) and the libraries bundled in its wheel (libjpeg-turbo, libpng, libwebp, zlib and others)
+gVisor (Apache-2.0) runs on the host as the container runtime and is not part of the image.

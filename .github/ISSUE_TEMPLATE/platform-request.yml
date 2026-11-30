@@ -1,0 +1,30 @@
+name: Platform request
+description: Ask for a framework, CMS, storage or cloud that isn't on the roadmap yet.
+title: "Platform: "
+labels: ["platform-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the open `platform-request` issues first. If yours is there, add a 👍 to it instead: that's the vote.
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Name and version, for example "Laravel 12" or "Cloudflare R2".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do uploads work in your app today?
+      description: Where files land and what opens them first (thumbnails, previews, a CDN). No code needed.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send
+      options:
+        - label: I didn't paste secrets, customer data or links to private systems.
+          required: true
