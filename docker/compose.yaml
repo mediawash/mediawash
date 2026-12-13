@@ -1,0 +1,52 @@
+# mediawash v1: two containers that share only the jobs volume.
+#   api     receives and hands back files, never opens them. Listens on 127.0.0.1 only.
+#   worker  no network at all, gVisor (runsc), opens hostile files inside per-file cages.
+# If gVisor is not installed, Docker refuses to start the worker (unknown runtime): it fails closed.
+name: mediawash
+x-hardening: &hardening
+  image: mediawash:local
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "65534:65534"
+  volumes: ["jobs:/jobs"]
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *hardening
+    command: ["python3", "-I", "-B", "-m", "mediawash.api"]
+    environment:
+      MEDIAWASH_TOKEN: ${MEDIAWASH_TOKEN:?set MEDIAWASH_TOKEN (32+ random characters)}
+      MEDIAWASH_BIND: 0.0.0.0
+      MEDIAWASH_TTL_SECONDS: ${MEDIAWASH_TTL_SECONDS:-3600}
+      MEDIAWASH_MAX_BYTES: ${MEDIAWASH_MAX_BYTES:-20971520}
+    ports: ["127.0.0.1:${MEDIAWASH_PORT:-8088}:8088"]
+    mem_limit: 256m
+    pids_limit: 64
+
+  worker:
+    <<: *hardening
+    command: ["python3", "-I", "-B", "-m", "mediawash.worker"]
+    runtime: runsc
+    network_mode: none
+    environment:
+      # Empty = the cage cap is derived from the worker's own limit (always below it). A value that does not fit stops the worker.
+      MEDIAWASH_STAGE_MEMORY_MB: ${MEDIAWASH_STAGE_MEMORY_MB:-}
+      MEDIAWASH_WORKER_MEMORY: ${MEDIAWASH_WORKER_MEMORY:-640m}
+      MEDIAWASH_MAX_PIXELS: ${MEDIAWASH_MAX_PIXELS:-24000000}
+      MEDIAWASH_MAX_SOURCE_PIXELS: ${MEDIAWASH_MAX_SOURCE_PIXELS:-50000000}
+      MEDIAWASH_MAX_BYTES: ${MEDIAWASH_MAX_BYTES:-20971520}
+      MEDIAWASH_TTL_SECONDS: ${MEDIAWASH_TTL_SECONDS:-3600}
+      MEDIAWASH_FORENSIC_HOURS: ${MEDIAWASH_FORENSIC_HOURS:-0}
+      MEDIAWASH_DELIVERED_GRACE_SECONDS: ${MEDIAWASH_DELIVERED_GRACE_SECONDS:-60}
+    tmpfs: ["/tmp:size=512m,mode=1777,noexec,nosuid,nodev"]
+    # 1 GB profile: cage cap 640 - 207 = 432 MiB. Phone JPEGs up to 48 MP need 281 and pass; 48 MP PNG with alpha (461)
+    # and 50 MP progressive / CMYK / palette (434-533) are rejected as «memory» (gVisor, 05-dec-2026). Lite: 288m.
+    mem_limit: ${MEDIAWASH_WORKER_MEMORY:-640m}
+    cpus: 2
+    pids_limit: 64
+
+volumes:
+  jobs: {}

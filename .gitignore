@@ -1,0 +1,7 @@
+vendor/
+__pycache__/
+*.pyc
+*.tmp-*
+# plan interno (Alejandría): no entra al repo, que algún día será público
+docs/plan-*
+dist/

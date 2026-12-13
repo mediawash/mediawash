@@ -1,0 +1,37 @@
+# Pinned third-party inputs. Every one is checked by hash or digest before it is used. Nothing else is fetched.
+# Approved 30-nov-2026 (dependency audit): Debian trixie-slim + python3.13 from Debian's signed APT, Pillow 13.0.0
+# from PyPI by sha256 (the one Debian ships, 11.1.0, has 4 open CVEs reachable with JPEG/PNG/WebP), gVisor from
+# its signed APT repo on the host.
+BASE_TAG=debian:trixie-20261123-slim
+BASE_DIGEST=sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+PY3_VERSION=3.13.5-1
+PY313_VERSION=3.13.5-2+deb13u5
+PILLOW_WHEEL=pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+PILLOW_SHA256=5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582
+# gVisor APT key «The gVisor Authors <gvisor-bot@google.com>»: first fetched 30-nov-2026 in the disposable build VM from
+# https://gvisor.dev/archive.key. scripts/install.sh refuses any other key.
+GVISOR_KEY_FPR=6F1DF85E3A71C24918E727D56FC6D554E32BD943
+# Oldest runsc the .deb accepts (Depends floor, not an exact pin: gVisor patches keep coming through apt). 20261012 is
+# a release already in production use; it has the fixes for CVE-2026-96812 (20260824) and CVE-2026-95702 (20260831) (per NVD and Debian's
+# security tracker, read by a research agent on 06-dec-2026, not re-checked by hand). The Debian 13 and
+# Ubuntu 24.04 builds (0.0~20240729, 0.0~20230807) sort below it, so they never satisfy it.
+RUNSC_MIN=20261012
+# apt-preferences match for gVisor's repository, from the fields of its own Release file (security review, 06-dec-2026: pinning by
+# host would also block any other repository the admin has on storage.googleapis.com). Read in the build VM with
+# vm_inside.sh gvisor-release; build_deb.sh refuses an empty or odd value.
+# Read 06-dec-2026 22:47 in the build VM: gVisor's Release has «Origin: Google», «Suite: release», «Components: main», no
+# Label. All three together (apt ANDs them): Chrome's repo is «Origin: Google LLC», so it is not matched, and
+# postinst skips the source and the pin if another downloaded Release has Origin Google + Suite release (lib.sh).
+GVISOR_APT_RELEASE=o=Google,a=release,c=main
+# Release signing key (06-dec-2026: a new key only for mediawash, made in an offline VM, private part kept offline).
+# Made on 13-dec-2026 (ed25519, certify-only primary + signing subkey, 2 years). Releases are signed only
+# inside the offline key VM; the same fingerprint is in the README and written on the website.
+RELEASE_KEY_FPR=A6E519A1925832A6CB1CF20A0AFDCC0741AE5456
+# pillow-heif 1.8.1 (HEIC/HEIF; 06-dec-2026, after security review): a version already in production use, here the
+# cp313 wheel. Checked in the disposable VM: published 56 days earlier, not yanked, the only cp313 manylinux x86_64 wheel, sha256
+# below; inside: libheif 1.23.6 (same as production), one decoder (libde265).
+# NOT built into 0.1.0 (decision B, 06-dec-2026): libde265 needs 2 threads and the cage allows none. Kept pinned for 0.2.
+PILLOW_HEIF_WHEEL=pillow_heif-1.8.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+PILLOW_HEIF_SHA256=cf1f60ee05d1280f98c00a052829963e57790dce0ca8203828658b14f8c0cf7b
+PILLOW_HEIF_URL=https://files.pythonhosted.org/packages/62/1e/32b8a70a253ac5c805e65b89c94ad404fbaf0af602499b1cf0f85fbf28f6/pillow_heif-1.8.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+PILLOW_URL=https://files.pythonhosted.org/packages/ef/fe/f5cdaa2d1c4086e757430f368c271a58ee29cfe7378e7ae7b9d964015c25/pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl

@@ -1,0 +1,26 @@
+#!/bin/sh
+# mediawash: status and self-test of the local install (Debian package). Run as root.
+#   sudo mediawash status     running, under gVisor, answering?
+#   sudo mediawash selftest   one small PNG through the API, must come back clean
+# Settings: sudo dpkg-reconfigure mediawash
+set -e
+. /usr/lib/mediawash/lib.sh
+[ "$(id -u)" = 0 ] || { echo "run as root (sudo mediawash $*)" >&2; exit 1; }
+rc=0
+case "${1:-}" in
+  status)
+    if systemctl is-active --quiet "$MW_UNIT"; then echo "ok   $MW_UNIT active"; else echo "FAIL $MW_UNIT not active"; rc=1; fi
+    v=$(mw_runsc_version)
+    if mw_runsc_ok; then echo "ok   runsc $v (>= $MW_RUNSC_MIN)"; else echo "FAIL runsc ${v:-missing} (needs >= $MW_RUNSC_MIN)"; rc=1; fi
+    if [ "$(docker inspect -f '{{.HostConfig.Runtime}}' mediawash-worker-1 2>/dev/null)" = runsc ]; then
+      echo "ok   worker under runsc"; else echo "FAIL worker not under runsc"; rc=1; fi
+    port=$(mw_env_port)
+    if curl -s -o /dev/null "http://127.0.0.1:$port/"; then echo "ok   api answers on 127.0.0.1:$port"; else echo "FAIL api does not answer on 127.0.0.1:$port"; rc=1; fi
+    ;;
+  selftest)
+    if mw_selftest; then echo "ok   a test PNG went in and a clean JPEG came out"; else echo "FAIL self-test"; rc=1; fi
+    ;;
+  *)
+    echo "usage: sudo mediawash status|selftest   (settings: sudo dpkg-reconfigure mediawash)" >&2; rc=2 ;;
+esac
+exit $rc

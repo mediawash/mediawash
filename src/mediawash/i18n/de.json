@@ -1,0 +1,13 @@
+{
+ "_note": "Nur Text, kein HTML. Neue Sprache = en.json nach <Code>.json kopieren (BCP 47, z. B. ja.json), die Werte übersetzen, die Schlüssel lassen.",
+ "reason": {
+  "unsupported_format": "Dieser Dateityp wird nicht unterstützt. Sende ein JPEG-, PNG- oder WebP-Bild.",
+  "too_large": "Das Bild ist größer, als dieser Server annimmt. Sende eine kleinere Datei oder ein Bild mit weniger Pixeln.",
+  "multi_frame": "Animierte Bilder oder Bilder mit mehreren Fotos werden nicht angenommen. Sende ein einzelnes Standbild.",
+  "decode_failed": "Das Bild konnte nicht gelesen werden. Es ist vielleicht beschädigt oder gar kein Bild.",
+  "timeout": "Das Reinigen des Bildes hat zu lange gedauert und wurde abgebrochen.",
+  "memory": "Das Bild braucht mehr Speicher, als dieser Server erlaubt.",
+  "invalid_output": "Die saubere Kopie hat die letzte Prüfung nicht bestanden und wurde nicht ausgeliefert.",
+  "internal": "Auf dem Server ist etwas schiefgelaufen. Versuch es später noch einmal."
+ }
+}

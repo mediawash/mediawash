@@ -1,0 +1,34 @@
+#!/bin/sh
+# mediawash postrm. remove: the settings (token), the jobs volume and gVisor's repository stay, so runsc keeps getting
+# updates. purge: all of it goes. lib.sh is already gone here, so the paths are written out.
+set -e
+case "$1" in
+  remove)
+    [ -d /run/systemd/system ] && systemctl daemon-reload >/dev/null 2>&1 || true
+    ;;
+  purge)
+    # debconf first: once confmodule is loaded, stdout is debconf's channel, so nothing may be printed before db_stop
+    if [ -e /usr/share/debconf/confmodule ]; then
+      . /usr/share/debconf/confmodule
+      db_purge
+      db_stop
+    fi
+    if command -v docker >/dev/null 2>&1; then
+      docker rm -f mediawash-api-1 mediawash-worker-1 >/dev/null 2>&1 || true
+      docker volume rm mediawash_jobs >/dev/null 2>&1 || true
+      docker image rm mediawash:local >/dev/null 2>&1 || true
+    fi
+    rm -rf /etc/mediawash
+    if [ -e /var/lib/mediawash/gvisor-source-added ]; then
+      rm -f /etc/apt/sources.list.d/mediawash-gvisor.sources /etc/apt/preferences.d/mediawash-gvisor-only-runsc \
+        /etc/apt/keyrings/mediawash-gvisor.gpg
+      echo "mediawash: removed gVisor's repository that mediawash had added; runsc stays installed without updates" \
+        "(apt purge runsc, or add gVisor's repository yourself)"
+    fi
+    rm -rf /var/lib/mediawash
+    if command -v deb-systemd-helper >/dev/null 2>&1; then deb-systemd-helper purge mediawash.service >/dev/null || true; fi
+    echo "mediawash: purged. Docker and runsc stay installed, and so does the runsc runtime entry in /etc/docker/daemon.json" \
+      "(other software may use them)"
+    ;;
+esac
+exit 0

@@ -1,0 +1,13 @@
+{
+ "_note": "Só texto, sem HTML. Idioma novo = copiar en.json para <código>.json (BCP 47, p. ex. ja.json), traduzir os valores e manter as chaves.",
+ "reason": {
+  "unsupported_format": "Este tipo de arquivo não é aceito. Envie uma imagem JPEG, PNG ou WebP.",
+  "too_large": "A imagem é maior do que este servidor aceita. Envie um arquivo menor ou uma foto com menos pixels.",
+  "multi_frame": "Imagens animadas ou com várias fotos não são aceitas. Envie uma única imagem estática.",
+  "decode_failed": "Não foi possível ler a imagem. Ela pode estar danificada ou não ser de fato uma imagem.",
+  "timeout": "A limpeza da imagem demorou demais e foi interrompida.",
+  "memory": "A imagem precisa de mais memória do que este servidor permite.",
+  "invalid_output": "A cópia limpa não passou na verificação final, por isso não foi entregue.",
+  "internal": "Algo deu errado no servidor. Tente de novo mais tarde."
+ }
+}

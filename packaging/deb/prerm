@@ -1,0 +1,16 @@
+#!/bin/sh
+# mediawash prerm: stop the service; on remove also take the containers down (the jobs volume and the settings stay
+# until purge).
+set -e
+case "$1" in
+  remove|upgrade|deconfigure)
+    if [ -d /run/systemd/system ]; then
+      deb-systemd-invoke stop mediawash.service >/dev/null 2>&1 || true
+    fi
+    if [ "$1" = remove ] && command -v docker >/dev/null 2>&1 && [ -r /etc/mediawash/mediawash.env ]; then
+      docker compose -p mediawash --env-file /etc/mediawash/mediawash.env -f /usr/lib/mediawash/compose.yaml down \
+        >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+exit 0

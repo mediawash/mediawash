@@ -1,0 +1,25 @@
+#!/bin/sh
+# mediawash preinst: refuse early, before anything is unpacked, on a machine that can't run it.
+set -e
+case "$1" in
+  install|upgrade)
+    ram=$(awk '/^MemTotal:/{print int($2/1024); exit}' /proc/meminfo)
+    if [ "${ram:-0}" -lt 450 ]; then
+      echo "mediawash: needs at least 512 MB of RAM (found ${ram:-?} MiB); not installing" >&2
+      exit 1
+    fi
+    free=$(df -P --block-size=1G /var/lib 2>/dev/null | awk 'NR==2{print $4}')
+    if [ "${free:-0}" -lt 2 ]; then
+      echo "mediawash: needs 2 GiB free under /var/lib (found ${free:-?} GiB); not installing" >&2
+      exit 1
+    fi
+    # tested on Debian 13 only: warn elsewhere, never refuse (the runsc minimum protects the same everywhere).
+    # /etc/os-release is read with sed, never sourced, and only [A-Za-z0-9._-] of it is printed.
+    id=$(sed -n 's/^ID=//p' /etc/os-release 2>/dev/null | tr -cd 'A-Za-z0-9._-')
+    ver=$(sed -n 's/^VERSION_ID=//p' /etc/os-release 2>/dev/null | tr -cd 'A-Za-z0-9._-')
+    if [ "$id" != debian ] || [ "$ver" != 13 ]; then
+      echo "mediawash: tested on Debian 13 only; this is ${id:-unknown} ${ver:-?} (not tested here). Installing anyway." >&2
+    fi
+    ;;
+esac
+exit 0

@@ -1,0 +1,10 @@
+[project]
+name = "mediawash"
+version = "0.1.0"
+description = "Content Disarm & Reconstruction for user uploads: images are decoded to raw pixels in a cage and rebuilt."
+license = "AGPL-3.0-only"
+requires-python = ">=3.13"
+dependencies = []   # Pillow is installed into the image from one wheel pinned by sha256 (deps.lock), not from here
+
+[tool.setuptools.packages.find]
+where = ["src"]

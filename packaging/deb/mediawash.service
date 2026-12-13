@@ -1,0 +1,42 @@
+[Unit]
+Description=mediawash (CDR for uploaded images: api + worker under gVisor)
+Documentation=file:///usr/share/doc/mediawash/README.md
+Requires=docker.service
+After=docker.service
+
+[Service]
+# This unit only drives the Docker client; the containers themselves run as uid 65534, read-only, without
+# capabilities, the worker under runsc with no network (compose.yaml).
+Type=oneshot
+RemainAfterExit=yes
+# fail closed: refuses to start without runsc >= the minimum (compose would refuse a missing runtime too)
+ExecStartPre=/usr/lib/mediawash/check-runsc
+ExecStart=/usr/bin/docker compose -p mediawash --env-file /etc/mediawash/mediawash.env -f /usr/lib/mediawash/compose.yaml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -p mediawash --env-file /etc/mediawash/mediawash.env -f /usr/lib/mediawash/compose.yaml down
+TimeoutStartSec=120
+Environment=DOCKER_CONFIG=/run/mediawash
+RuntimeDirectory=mediawash
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+#!/bin/sh
+# ExecStartPre of mediawash.service: no runsc, or one older than the minimum = mediawash does not start.
+set -e
+. /usr/lib/mediawash/lib.sh
+if mw_runsc_ok; then exit 0; fi
+v=$(mw_runsc_version)
+echo "mediawash: gVisor (runsc) >= $MW_RUNSC_MIN is required (found: ${v:-none}); not starting" >&2
+exit 1

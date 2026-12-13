@@ -1,0 +1,43 @@
+#!/bin/sh
+# mediawash postinst: writes the settings from the debconf answers, adds gVisor's repository if asked and needed,
+# enables the service and, if a good runsc is there, starts it and checks it end to end.
+# «triggered»: runsc was installed or upgraded (interest in /usr/bin/runsc), so mediawash (re)starts on it.
+set -e
+. /usr/share/debconf/confmodule
+. /usr/lib/mediawash/lib.sh
+
+case "$1" in
+  configure)
+    db_get mediawash/profile; profile=$RET
+    case "$profile" in full|lite) ;; *) profile=$(mw_profile_default) ;; esac
+    if [ "$profile" = full ] && [ "$(mw_ram_mib)" -lt 900 ]; then
+      mw_say "the 1 GB profile needs 900 MiB of RAM (found $(mw_ram_mib) MiB); using lite"
+      profile=lite
+    fi
+    db_get mediawash/port; port=$RET
+    mw_port_valid "$port" || port=8088
+    db_get mediawash/add-gvisor-source; addsrc=$RET
+    db_stop   # debconf is done; what follows prints plain text
+
+    mw_write_env "$profile" "$port"
+    install -d -m 0700 "$MW_STATE"
+    if ! mw_runsc_ok && [ "$addsrc" = true ] && ! mw_gvisor_source_present; then
+      mw_add_gvisor_source
+    fi
+
+    if [ -d /run/systemd/system ]; then
+      systemctl daemon-reload
+      deb-systemd-helper unmask "$MW_UNIT" >/dev/null || true
+      deb-systemd-helper enable "$MW_UNIT" >/dev/null || true
+    fi
+    mw_bring_up
+    ;;
+  triggered)
+    db_stop
+    mw_say "runsc changed ($(mw_runsc_version)); restarting on it"
+    mw_bring_up
+    ;;
+  abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+esac
+exit 0

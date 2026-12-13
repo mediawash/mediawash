@@ -1,0 +1,58 @@
+
+# --- DEBIAN/config: the questions (debconf). build_deb.sh pastes lib.sh above this. ---
+# Only reads this machine (RAM, listening ports, runsc, APT sources): no network, nothing written outside debconf.
+# Every question has a sensible default: Enter to all gives a working install; DEBIAN_FRONTEND=noninteractive or
+# debconf-set-selections give the same without questions. «sudo dpkg-reconfigure mediawash» asks again.
+set -e
+. /usr/share/debconf/confmodule
+db_version 2.0
+
+# 1. memory profile, suggested from the RAM
+db_fget mediawash/profile seen
+[ "$RET" = true ] || db_set mediawash/profile "$(mw_profile_default)"
+db_subst mediawash/profile ram "$(mw_ram_mib)"
+db_input high mediawash/profile || true
+db_go || true
+
+# 2. port: the current one on reconfigure, else 8088 or the next free one
+cur=$(mw_env_port)
+if [ -n "$cur" ]; then def=$cur; else def=$(mw_free_port 8088 || echo 8088); fi
+db_fget mediawash/port seen
+[ "$RET" = true ] || db_set mediawash/port "$def"
+db_subst mediawash/port suggest "$def"
+tries=0
+while :; do
+  rc=0; db_input high mediawash/port || rc=$?
+  db_go || true
+  db_get mediawash/port; p=$RET
+  if mw_port_valid "$p" && { [ "$p" = "$cur" ] || mw_port_free "$p"; }; then break; fi
+  tries=$((tries + 1))
+  # not shown (noninteractive or already answered) or too many tries: fall back to the suggested free port
+  if [ "$rc" = 30 ] || [ "$tries" -ge 5 ]; then db_set mediawash/port "$def"; break; fi
+  db_subst mediawash/port-invalid port "$p"
+  db_input high mediawash/port-invalid || true
+  db_go || true
+  db_fset mediawash/port seen false
+done
+
+# 3. gVisor: used as is if it's good enough; otherwise offer gVisor's official repository
+# (with a gVisor source already configured, apt brings runsc through Recommends and postinst says what's missing)
+if ! mw_runsc_ok; then
+  if ! mw_gvisor_source_present; then
+    v=$(mw_runsc_version)
+    if [ -n "$v" ]; then found="runsc $v"; else found="no runsc"; fi
+    db_subst mediawash/add-gvisor-source min "$MW_RUNSC_MIN"
+    db_subst mediawash/add-gvisor-source found "$found"
+    db_subst mediawash/add-gvisor-source fpr "@GVISOR_KEY_FPR@"
+    db_input high mediawash/add-gvisor-source || true
+    db_go || true
+    db_get mediawash/add-gvisor-source
+    if [ "$RET" = true ]; then
+      db_input high mediawash/next-step || true
+    else
+      db_subst mediawash/stays-stopped min "$MW_RUNSC_MIN"
+      db_input high mediawash/stays-stopped || true
+    fi
+  fi
+  db_go || true
+fi

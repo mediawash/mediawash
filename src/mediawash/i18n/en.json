@@ -1,0 +1,13 @@
+{
+ "_note": "Plain text only, no HTML. New language = copy this file to <code>.json (BCP 47, e.g. ja.json), translate the values, keep the keys.",
+ "reason": {
+  "unsupported_format": "This file type is not supported. Send a JPEG, PNG or WebP image.",
+  "too_large": "The image is larger than this server accepts. Send a smaller file or a picture with fewer pixels.",
+  "multi_frame": "Animated or multi-picture images are not accepted. Send a single still image.",
+  "decode_failed": "The image could not be read. It may be damaged or not really an image.",
+  "timeout": "Cleaning the image took too long and was stopped.",
+  "memory": "The image needs more memory than this server allows.",
+  "invalid_output": "The clean copy did not pass the final check, so it was not delivered.",
+  "internal": "Something went wrong on the server. Try again later."
+ }
+}

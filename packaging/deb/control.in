@@ -1,0 +1,19 @@
+Package: mediawash
+Version: @VERSION@
+Architecture: amd64
+Maintainer: mediawash <@MAINTAINER@>
+Installed-Size: @SIZE@
+Section: misc
+Priority: optional
+Pre-Depends: debconf (>= 0.5) | debconf-2.0
+Depends: docker.io | docker-ce, docker-compose (>= 2) | docker-compose-v2 | docker-compose-plugin, curl, python3, init-system-helpers (>= 1.54)
+Recommends: runsc (>= @RUNSC_MIN@)
+Description: content disarm and reconstruction (CDR) for uploaded images
+ mediawash rebuilds every uploaded image from its raw pixels inside a cage, so
+ what reaches your site carries no hidden payload and no metadata (GPS,
+ camera, dates). Hostile files are opened only inside gVisor, with no network.
+ .
+ Installs a local API on 127.0.0.1 (Docker + gVisor), asks two questions with
+ sensible defaults (memory profile, port) and starts it. Needs runsc from
+ gVisor's official repository; the package can add that repository, pinned to
+ runsc only, with its key shipped inside.

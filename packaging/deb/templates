@@ -1,0 +1,88 @@
+Template: mediawash/profile
+Type: select
+Choices: full, lite
+Default: full
+Description: Memory profile:
+ This machine has ${ram} MiB of RAM; the suggested profile is already selected.
+ .
+ full (1 GB): clean copies up to 24 MP; phone photos up to 48 MP are opened.
+ .
+ lite (512 MB): clean copies up to 8 MP; JPEG uploads up to 24 MP are opened.
+ Meant for a small machine that only runs mediawash.
+Description-es.UTF-8: Perfil de memoria:
+ Este equipo tiene ${ram} MiB de RAM; el perfil sugerido ya está marcado.
+ .
+ full (1 GB): copias limpias de hasta 24 MP; abre fotos de teléfono de hasta 48 MP.
+ .
+ lite (512 MB): copias limpias de hasta 8 MP; abre JPEG de hasta 24 MP. Pensado
+ para un equipo chico que solo corre mediawash.
+
+Template: mediawash/port
+Type: string
+Default: 8088
+Description: Port for the mediawash API:
+ The API listens on 127.0.0.1 only (this machine); put your app or a reverse
+ proxy in front of it. Port ${suggest} is free.
+Description-es.UTF-8: Puerto de la API de mediawash:
+ La API escucha solo en 127.0.0.1 (este equipo); tu aplicación o un proxy
+ inverso van delante. El puerto ${suggest} está libre.
+
+Template: mediawash/port-invalid
+Type: error
+Description: Port ${port} can't be used
+ Use a number from 1024 to 65535 that nothing else is listening on.
+Description-es.UTF-8: El puerto ${port} no se puede usar
+ Usa un número de 1024 a 65535 en el que no escuche nada más.
+
+Template: mediawash/add-gvisor-source
+Type: boolean
+Default: true
+Description: Add gVisor's official APT repository (runsc only)?
+ mediawash opens every upload inside gVisor (runsc) ${min} or newer. Found on
+ this machine: ${found}.
+ .
+ The runsc in Debian and Ubuntu is from 2024 and 2023 and misses security
+ fixes, so mediawash uses gVisor's own repository, as in
+ https://gvisor.dev/docs/user_guide/install/ , with three safeguards: the key
+ ships inside this package (fingerprint ${fpr}); that repository may provide
+ runsc and nothing else; updates keep coming with apt upgrade.
+ .
+ If you answer no, mediawash stays stopped until a runsc ${min} or newer is
+ installed.
+Description-es.UTF-8: ¿Agregar el repositorio APT oficial de gVisor (solo runsc)?
+ mediawash abre cada archivo dentro de gVisor (runsc) ${min} o más nuevo.
+ Encontrado en este equipo: ${found}.
+ .
+ El runsc de Debian y Ubuntu es de 2024 y 2023 y le faltan arreglos de
+ seguridad, así que mediawash usa el repositorio del propio gVisor, como en
+ https://gvisor.dev/docs/user_guide/install/ , con tres resguardos: la llave
+ viene dentro de este paquete (huella ${fpr}); ese repositorio solo puede
+ entregar runsc; las actualizaciones siguen llegando con apt upgrade.
+ .
+ Si respondes que no, mediawash queda detenido hasta que haya un runsc ${min}
+ o más nuevo.
+
+Template: mediawash/next-step
+Type: note
+Description: One more step: install runsc
+ When this installation ends, run:
+ .
+   sudo apt update && sudo apt install runsc
+ .
+ mediawash starts by itself as soon as runsc arrives.
+Description-es.UTF-8: Falta un paso: instalar runsc
+ Cuando termine esta instalación, corre:
+ .
+   sudo apt update && sudo apt install runsc
+ .
+ mediawash arranca solo apenas llega runsc.
+
+Template: mediawash/stays-stopped
+Type: note
+Description: mediawash will stay stopped
+ It needs gVisor (runsc) ${min} or newer and won't run without it.
+ Install one, or run "sudo dpkg-reconfigure mediawash" to add gVisor's
+ repository.
+Description-es.UTF-8: mediawash quedará detenido
+ Necesita gVisor (runsc) ${min} o más nuevo y no corre sin él. Instala uno, o
+ corre «sudo dpkg-reconfigure mediawash» para agregar el repositorio de gVisor.
